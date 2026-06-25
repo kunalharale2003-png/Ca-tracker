@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#185FA5"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="CA Tracker"/>
+<title>CA Intermediate Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f7;color:#1c1c1e;min-height:100vh;}
+.app{max-width:600px;margin:0 auto;padding:1rem;}
+h2{font-size:18px;font-weight:600;margin-bottom:2px;}
+.sub{font-size:12px;color:#888;margin-bottom:1rem;}
+.tabs{display:flex;gap:5px;background:#e5e5ea;border-radius:10px;padding:3px;margin-bottom:1rem;}
+.tab{flex:1;padding:7px 0;border-radius:8px;border:none;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:#666;transition:all .2s;}
+.tab.active{background:#fff;color:#1c1c1e;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.card{background:#fff;border-radius:12px;padding:.85rem 1rem;margin-bottom:.75rem;border:.5px solid #e0e0e0;}
+.card.active-border{border-color:var(--c);}
+.row{display:flex;align-items:center;justify-content:space-between;}
+.label{font-size:13px;font-weight:500;}
+.sublabel{font-size:11px;color:#888;margin-top:2px;}
+.chip{font-size:10px;border-radius:20px;padding:1px 7px;font-weight:500;display:inline-block;margin-left:4px;}
+.btn-round{border-radius:50%;border:1.5px solid var(--c);background:transparent;color:var(--c);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-round.filled{background:var(--c);color:#fff;}
+.btn-sm{border-radius:50%;border:.5px solid #ddd;background:transparent;color:#999;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;font-size:13px;}
+.progress{height:3px;background:#f0f0f0;border-radius:4px;overflow:hidden;margin-top:7px;}
+.progress-fill{height:100%;border-radius:4px;transition:width 1s linear;}
+.prow{display:flex;justify-content:space-between;margin-top:4px;}
+.ptext{font-size:10px;color:#aaa;}
+.total-box{background:#f5f5f7;border-radius:12px;padding:1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;}
+.total-num{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.group-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.group-dot{width:8px;height:8px;border-radius:50%;}
+.group-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;}
+.group-line{flex:1;height:.5px;background:#e0e0e0;}
+.group-time{font-size:12px;color:#aaa;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.stat-card{background:#f5f5f7;border-radius:10px;padding:.75rem;text-align:center;}
+.stat-val{font-size:18px;font-weight:500;}
+.stat-lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.bar-wrap{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;padding:1rem .75rem;margin-bottom:1rem;}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;height:110px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-val{font-size:9px;color:#185FA5;font-weight:500;}
+.bar{width:100%;border-radius:4px 4px 0 0;min-height:3px;transition:height .3s;}
+.bar-day{font-size:9px;color:#aaa;text-align:center;}
+.bar-day.today{color:#1c1c1e;font-weight:600;}
+.tag{font-size:11px;border-radius:20px;padding:2px 8px;display:inline-block;}
+.day-row{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:.65rem 1rem;margin-bottom:6px;}
+.day-row.today{border-color:#185FA5;}
+.day-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
+.input{width:100%;padding:8px 12px;border-radius:8px;border:.5px solid #ddd;font-size:13px;background:#fff;color:#1c1c1e;}
+.btn-add{padding:8px 14px;border-radius:8px;border:.5px solid #ddd;background:#fff;color:#1c1c1e;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;}
+.goal-row{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:.7rem 1rem;display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.goal-row.done{opacity:.65;}
+.goal-check{width:22px;height:22px;border-radius:50%;border:1.5px solid #ddd;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.goal-check.done{background:#1D9E75;border-color:#1D9E75;color:#fff;}
+.goal-text{flex:1;font-size:13px;}
+.goal-text.done{text-decoration:line-through;}
+.del-btn{background:none;border:none;cursor:pointer;color:#bbb;font-size:16px;padding:0;}
+.resume-box{background:#FAEEDA;border:.5px solid #BA7517;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;}
+.routine-icon{font-size:18px;}
+.time-input{padding:4px 8px;border-radius:6px;border:.5px solid #ddd;font-size:13px;background:#fff;color:#1c1c1e;}
+.save-btn{padding:4px 10px;border-radius:6px;border:none;background:#0F6E56;color:#fff;cursor:pointer;font-size:12px;font-weight:500;}
+.undo-btn{font-size:11px;color:#aaa;background:none;border:none;cursor:pointer;}
+.section-head{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#888;margin:0 0 8px;}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const SUBJECTS=[
+  {id:"adv_accounts",name:"Advanced Accounting",paper:"Paper 1",color:"#185FA5",bg:"#E6F1FB",group:"Group 1"},
+  {id:"corp_law",name:"Corporate & Other Laws",paper:"Paper 2",color:"#533AB7",bg:"#EEEDFE",group:"Group 1"},
+  {id:"taxation",name:"Taxation (IT + GST)",paper:"Paper 3",color:"#993C1D",bg:"#FAECE7",group:"Group 1"},
+  {id:"costing",name:"Cost & Mgmt Accounting",paper:"Paper 4",color:"#0F6E56",bg:"#E1F5EE",group:"Group 2"},
+  {id:"audit",name:"Auditing & Ethics",paper:"Paper 5",color:"#854F0B",bg:"#FAEEDA",group:"Group 2"},
+  {id:"fm_sm",name:"FM & Strategic Mgmt",paper:"Paper 6",color:"#A32D2D",bg:"#FCEBEB",group:"Group 2"},
+];
+const GROUPS=[
+  {label:"Group 1",color:"#185FA5",ids:["adv_accounts","corp_law","taxation"]},
+  {label:"Group 2",color:"#0F6E56",ids:["costing","audit","fm_sm"]},
+];
+const MEAL_ITEMS=[
+  {key:"breakfast",label:"Breakfast",icon:"🍳",color:"#854F0B",bg:"#FAEEDA"},
+  {key:"lunch",label:"Lunch",icon:"🍱",color:"#185FA5",bg:"#E6F1FB"},
+  {key:"dinner",label:"Dinner",icon:"🍽",color:"#533AB7",bg:"#EEEDFE"},
+  {key:"sleep",label:"Sleep",icon:"🌙",color:"#533AB7",bg:"#EEEDFE"},
+];
+const DEFAULT_GOALS=["Revision karo aaj ka topic","Mock questions solve karo","Notes update karo"];
+
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;};
+const fmtS=s=>{const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);if(!h&&!m)return"0m";if(!h)return`${m}m`;if(!m)return`${h}h`;return`${h}h ${m}m`;};
+const nowStr=()=>{const d=new Date(),h=d.getHours(),mi=d.getMinutes(),ap=h>=12?"PM":"AM",hh=h%12||12;return`${String(hh).padStart(2,"0")}:${String(mi).padStart(2,"0")} ${ap}`;};
+const todayStr=()=>new Date().toISOString().split("T")[0];
+const load=(k,def)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch{return def;}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const getLast7=()=>{const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().split("T")[0]);}return days;};
+const dayLbl=ds=>{const d=new Date(ds+"T00:00:00");return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric"});};
+
+let TAB="Study";
+let liveInterval=null,breakInterval=null;
+
+function getState(){
+  const td=todayStr();
+  return{
+    td,
+    seconds:load(`ca_sec_${td}`,Object.fromEntries(SUBJECTS.map(s=>[s.id,0]))),
+    routine:load(`ca_rtn_${td}`,{wake:{time:"",done:false},breakfast:{time:"",done:false},lunch:{time:"",done:false},dinner:{time:"",done:false},sleep:{time:"",done:false},breakStartTs:null,breakTotal:0,breakActive:false}),
+    goals:load(`ca_gls_${td}`,DEFAULT_GOALS.map((t,i)=>({id:i,text:t,done:false}))),
+    active:load(`ca_act_${td}`,null),
+    done:load(`ca_dn_${td}`,{}),
+  };
+}
+
+function render(){
+  const S=getState();
+  const td=S.td;
+  const now=Date.now();
+  const liveExtra=S.active?Math.floor((now-S.active.startTs)/1000):0;
+  const liveBreak=S.routine.breakActive&&S.routine.breakStartTs?Math.floor((now-S.routine.breakStartTs)/1000):0;
+  const getTotal=id=>S.seconds[id]+(S.active?.subjectId===id?liveExtra:0);
+  const grandTotal=SUBJECTS.reduce((a,s)=>a+getTotal(s.id),0);
+  const totalBreak=S.routine.breakTotal+liveBreak;
+  const activeSubj=SUBJECTS.find(s=>s.id===S.active?.subjectId);
+  const last7=getLast7();
+  const weeklyData=last7.map(date=>{
+    const sec=load(`ca_sec_${date}`,{});
+    const rt=load(`ca_rtn_${date}`,{});
+    const gl=load(`ca_gls_${date}`,[]);
+    const dn=load(`ca_dn_${date}`,{});
+    const totalStudy=SUBJECTS.reduce((a,s)=>a+(sec[s.id]||0),0);
+    return{date,totalStudy,goalsDone:gl.filter(g=>g.done).length,goalsTotal:gl.length,subjectsDone:SUBJECTS.filter(s=>dn[s.id]).length,breakTotal:rt.breakTotal||0,wake:rt.wake?.time||"",sleep:rt.sleep?.time||""};
+  });
+  const weekTotal=weeklyData.reduce((a,d)=>a+d.totalStudy,0);
+  const weekGoals=weeklyData.reduce((a,d)=>a+d.goalsDone,0);
+  const weekGoalsTotal=weeklyData.reduce((a,d)=>a+d.goalsTotal,0);
+  const activeDays=weeklyData.filter(d=>d.totalStudy>0).length;
+  const maxDay=Math.max(...weeklyData.map(d=>d.totalStudy),1);
+  const subjectWeekly=SUBJECTS.map(s=>({...s,weekSecs:last7.reduce((a,date)=>{const sec=load(`ca_sec_${date}`,{});return a+(sec[s.id]||0);},0),daysStudied:last7.filter(date=>{const sec=load(`ca_sec_${date}`,{});return(sec[s.id]||0)>0;}).length})).sort((a,b)=>b.weekSecs-a.weekSecs);
+  const doneCount=S.goals.filter(g=>g.done).length;
+
+  let html=`
+  <h2>CA Intermediate Tracker</h2>
+  <p class="sub">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p>`;
+
+  // Resume banner
+  if(S.active){
+    const missed=Math.floor((now-S.active.startTs)/1000);
+    if(missed>10&&TAB==="Study"){
+      html+=`<div class="resume-box">
+        <p style="font-size:13px;color:#633806;font-weight:600;margin-bottom:4px">Timer chal raha tha — ${SUBJECTS.find(s=>s.id===S.active.subjectId)?.name}</p>
+        <p style="font-size:12px;color:#854F0B;margin-bottom:8px">${fmtS(missed)} ka time add karna hai?</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="confirmResume(${missed})" style="padding:6px 14px;border-radius:7px;border:none;background:#BA7517;color:#fff;cursor:pointer;font-size:12px;font-weight:500">Haan, add karo</button>
+          <button onclick="discardResume()" style="padding:6px 14px;border-radius:7px;border:.5px solid #BA7517;background:transparent;color:#854F0B;cursor:pointer;font-size:12px">Nahi</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  // Tabs
+  html+=`<div class="tabs">${["Routine","Study","Goals","Weekly"].map(t=>`<button class="tab${TAB===t?" active":""}" onclick="switchTab('${t}')">${t}</button>`).join("")}</div>`;
+
+  // ROUTINE
+  if(TAB==="Routine"){
+    html+=`<p class="section-head">Daily Schedule</p>`;
+    // Wake up
+    const wk=S.routine.wake;
+    html+=`<div class="card" style="--c:#0F6E56;border-color:${wk.done?"#0F6E56":"#e0e0e0"}">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="routine-icon">☀</span>
+          <div>
+            <div class="label">Wake up</div>
+            <div class="sublabel" style="color:${wk.done?"#0F6E56":"#aaa"}">${wk.done?wk.time+" · <span style='color:#aaa;cursor:pointer' onclick='undoRoutine(\"wake\")'>undo</span>":'<span style="display:flex;align-items:center;gap:6px"><input type="time" id="wakeInp" class="time-input" style="width:120px"/><button class="save-btn" onclick="saveWake()">Save</button></span>'}</div>
+          </div>
+        </div>
+        ${wk.done?`<div style="width:34px;height:34px;border-radius:50%;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px">✓</div>`:""}
+      </div>
+    </div>`;
+
+    MEAL_ITEMS.forEach(({key,label,icon,color,bg})=>{
+      const item=S.routine[key];
+      html+=`<div class="card" style="--c:${color};border-color:${item.done?color:"#e0e0e0"}">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="routine-icon">${icon}</span>
+            <div>
+              <div class="label">${label}</div>
+              <div class="sublabel" style="color:${item.done?color:"#aaa"}">${item.done?item.time:"Abhi nahi hua"}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${item.done?`<button class="undo-btn" onclick="undoRoutine('${key}')">undo</button>`:""}
+            <button class="btn-round${item.done?" filled":""}" style="--c:${color};width:34px;height:34px;font-size:16px" onclick="markRoutine('${key}')" ${item.done?"disabled":""}>${item.done?"✓":"○"}</button>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    html+=`<p class="section-head" style="margin-top:.5rem">Break Time</p>
+    <div class="card" style="--c:#BA7517;border-color:${S.routine.breakActive?"#BA7517":"#e0e0e0"}">
+      <div class="row">
+        <div>
+          <div class="label">Total Break ${S.routine.breakActive?`<span class="chip" style="background:#FAEEDA;color:#BA7517">live</span>`:""}</div>
+          <div style="font-size:20px;font-weight:500;color:${S.routine.breakActive?"#BA7517":"#1c1c1e"};font-variant-numeric:tabular-nums;margin-top:4px">${fmt(totalBreak)}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="toggleBreak()" style="padding:8px 12px;border-radius:8px;border:1.5px solid #BA7517;background:${S.routine.breakActive?"#BA7517":"transparent"};color:${S.routine.breakActive?"#fff":"#BA7517"};cursor:pointer;font-size:13px;font-weight:500">${S.routine.breakActive?"⏸ End":"☕ Start"}</button>
+          <button class="btn-sm" onclick="resetBreak()">↺</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // STUDY
+  if(TAB==="Study"){
+    html+=`<div class="total-box">
+      <div>
+        <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Total Today</div>
+        <div class="total-num">${fmt(grandTotal)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:#888;margin-bottom:4px">Active</div>
+        <div style="font-size:13px;font-weight:500;color:${activeSubj?activeSubj.color:"#aaa"}">${activeSubj?activeSubj.name:"None"}</div>
+      </div>
+    </div>`;
+
+    GROUPS.forEach(g=>{
+      const gSecs=g.ids.reduce((a,id)=>a+getTotal(id),0);
+      html+=`<div class="group-head">
+        <div class="group-dot" style="background:${g.color}"></div>
+        <span class="group-label" style="color:${g.color}">${g.label}</span>
+        <div class="group-line"></div>
+        <span class="group-time">${fmtS(gSecs)}</span>
+      </div>`;
+      g.ids.forEach(id=>{
+        const subj=SUBJECTS.find(s=>s.id===id);
+        const isActive=S.active?.subjectId===id;
+        const total=getTotal(id);
+        const pct=Math.min(100,(total/(8*3600))*100);
+        const isDone=S.done[id];
+        html+=`<div class="card" style="--c:${subj.color};border-color:${isActive?subj.color:isDone?subj.color+"88":"#e0e0e0"};margin-bottom:8px">
+          <div class="row">
+            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+              <div style="width:8px;height:8px;border-radius:50%;background:${subj.color};flex-shrink:0;box-shadow:${isActive?`0 0 0 3px ${subj.bg}`:"none"}"></div>
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${subj.name}</span>
+                  ${isActive?`<span class="chip" style="background:${subj.bg};color:${subj.color}">live</span>`:""}
+                  ${isDone&&!isActive?`<span class="chip" style="background:${subj.bg};color:${subj.color}">✓ done</span>`:""}
+                </div>
+                <div class="sublabel">${subj.paper}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <span style="font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;min-width:72px;text-align:right">${fmt(total)}</span>
+              <button class="btn-round${isActive?" filled":""}" style="--c:${subj.color};width:32px;height:32px;font-size:13px" onclick="${isActive?"stopStudy()":"startStudy('"+id+"')"}">${isActive?"⏸":"▶"}</button>
+              <button class="btn-sm" onclick="resetStudy('${id}')">↺</button>
+              <button class="btn-sm" style="border:1.5px solid ${isDone?subj.color:"#ddd"};background:${isDone?subj.color:"transparent"};color:${isDone?"#fff":"#aaa"}" onclick="toggleDone('${id}')">✓</button>
+            </div>
+          </div>
+          <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${subj.color}"></div></div>
+          <div class="prow"><span class="ptext">${fmtS(total)} studied</span><span class="ptext">8h goal</span></div>
+        </div>`;
+      });
+    });
+  }
+
+  // GOALS
+  if(TAB==="Goals"){
+    html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <p class="section-head" style="margin:0">Aaj ke Goals</p>
+      <span style="font-size:12px;font-weight:500;color:${doneCount===S.goals.length&&S.goals.length>0?"#0F6E56":"#888"}">${doneCount}/${S.goals.length} done</span>
+    </div>
+    <div class="progress" style="height:4px;margin-bottom:1rem">
+      <div class="progress-fill" style="width:${S.goals.length?(doneCount/S.goals.length)*100:0}%;background:#0F6E56;transition:width .4s"></div>
+    </div>`;
+    if(S.goals.length===0) html+=`<p style="font-size:13px;color:#aaa;text-align:center;padding:1.5rem 0">Koi goal nahi. Neeche add karo!</p>`;
+    S.goals.forEach(g=>{
+      html+=`<div class="goal-row${g.done?" done":""}">
+        <button class="goal-check${g.done?" done":""}" onclick="toggleGoal(${g.id})">${g.done?"✓":""}</button>
+        <span class="goal-text${g.done?" done":""}">${g.text}</span>
+        <button class="del-btn" onclick="deleteGoal(${g.id})">×</button>
+      </div>`;
+    });
+    html+=`<div style="display:flex;gap:8px;margin-top:.5rem">
+      <input class="input" id="goalInp" placeholder="Naya goal likho..." onkeydown="if(event.key==='Enter')addGoal()"/>
+      <button class="btn-add" onclick="addGoal()">+ Add</button>
+    </div>`;
+  }
+
+  // WEEKLY
+  if(TAB==="Weekly"){
+    html+=`<div class="grid3">
+      ${[{l:"Total Study",v:fmtS(weekTotal),c:"#185FA5"},{l:"Active Days",v:`${activeDays}/7`,c:"#0F6E56"},{l:"Goals Done",v:`${weekGoals}/${weekGoalsTotal}`,c:"#854F0B"}].map(x=>`
+      <div class="stat-card"><div class="stat-lbl">${x.l}</div><div class="stat-val" style="color:${x.c}">${x.v}</div></div>`).join("")}
+    </div>
+    <p class="section-head">Daily Study Hours</p>
+    <div class="bar-wrap">
+      <div class="bars">
+        ${weeklyData.map(d=>{
+          const h=Math.round((d.totalStudy/3600)*10)/10;
+          const barH=Math.max(3,Math.round((d.totalStudy/maxDay)*80));
+          const isToday=d.date===td;
+          return`<div class="bar-col">
+            <span class="bar-val" style="visibility:${d.totalStudy>0?"visible":"hidden"}">${h}h</span>
+            <div class="bar" style="height:${barH}px;background:${isToday?"#185FA5":"#B5D4F4"}"></div>
+            <span class="bar-day${isToday?" today":""}">${dayLbl(d.date)}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <p class="section-head">Subject-wise This Week</p>
+    ${subjectWeekly.map(s=>{
+      const pct=weekTotal>0?Math.round((s.weekSecs/weekTotal)*100):0;
+      return`<div class="card" style="margin-bottom:8px">
+        <div class="row" style="margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:${s.color}"></div>
+            <span class="label">${s.name}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:11px;color:#aaa">${s.daysStudied}/7 days</span>
+            <span style="font-size:13px;font-weight:500;color:${s.color}">${fmtS(s.weekSecs)}</span>
+          </div>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${s.color}"></div></div>
+        <div style="text-align:right;margin-top:3px"><span class="ptext">${pct}% of week</span></div>
+      </div>`;
+    }).join("")}
+    <p class="section-head">Daily Activity Log</p>
+    ${weeklyData.map(d=>`
+    <div class="day-row${d.date===td?" today":""}">
+      <div class="row">
+        <span style="font-size:13px;font-weight:500;color:${d.date===td?"#185FA5":"#1c1c1e"}">${dayLbl(d.date)}${d.date===td?" (Today)":""}</span>
+        <span style="font-size:13px;font-weight:500">${fmtS(d.totalStudy)}</span>
+      </div>
+      <div class="day-tags">
+        ${d.wake?`<span class="tag" style="background:#E1F5EE;color:#0F6E56">☀ ${d.wake}</span>`:""}
+        ${d.sleep?`<span class="tag" style="background:#EEEDFE;color:#533AB7">🌙 ${d.sleep}</span>`:""}
+        ${d.subjectsDone>0?`<span class="tag" style="background:#E6F1FB;color:#185FA5">✓ ${d.subjectsDone} subjects</span>`:""}
+        ${d.goalsDone>0?`<span class="tag" style="background:#FAEEDA;color:#854F0B">🎯 ${d.goalsDone}/${d.goalsTotal} goals</span>`:""}
+        ${d.breakTotal>0?`<span class="tag" style="background:#FCEBEB;color:#A32D2D">☕ ${fmtS(d.breakTotal)} break</span>`:""}
+        ${d.totalStudy===0&&!d.wake?`<span style="font-size:11px;color:#aaa">No activity</span>`:""}
+      </div>
+    </div>`).join("")}
+  `;
+  }
+
+  html+=`<p style="font-size:11px;color:#aaa;text-align:center;margin-top:1.25rem">Sab data auto-save · Browser band karo, wapas aao — time recover hoga</p>`;
+  document.getElementById("app").innerHTML=html;
+}
+
+// Actions
+function switchTab(t){TAB=t;render();}
+function markRoutine(key){const td=todayStr();const r=load(`ca_rtn_${td}`,{});if(r[key]?.done)return;r[key]={time:nowStr(),done:true};save(`ca_rtn_${td}`,r);render();}
+function undoRoutine(key){const td=todayStr();const r=load(`ca_rtn_${td}`,{});r[key]={time:"",done:false};save(`ca_rtn_${td}`,r);render();}
+function saveWake(){const inp=document.getElementById("wakeInp");if(!inp||!inp.value)return;const[hh,mm]=inp.value.split(":");let h=parseInt(hh);const ap=h>=12?"PM":"AM";h=h%12||12;const time=`${String(h).padStart(2,"0")}:${mm} ${ap}`;const td=todayStr();const r=load(`ca_rtn_${td}`,{});r.wake={time,done:true};save(`ca_rtn_${td}`,r);render();}
+function toggleBreak(){const td=todayStr();const r=load(`ca_rtn_${td}`,{});if(r.breakActive){const g=Math.floor((Date.now()-r.breakStartTs)/1000);r.breakActive=false;r.breakStartTs=null;r.breakTotal=(r.breakTotal||0)+g;}else{r.breakActive=true;r.breakStartTs=Date.now();}save(`ca_rtn_${td}`,r);render();}
+function resetBreak(){const td=todayStr();const r=load(`ca_rtn_${td}`,{});r.breakActive=false;r.breakStartTs=null;r.breakTotal=0;save(`ca_rtn_${td}`,r);render();}
+function startStudy(id){const td=todayStr();const cur=load(`ca_act_${td}`,null);if(cur){const e=Math.floor((Date.now()-cur.startTs)/1000);const sec=load(`ca_sec_${td}`,{});sec[cur.subjectId]=(sec[cur.subjectId]||0)+e;save(`ca_sec_${td}`,sec);}save(`ca_act_${td}`,{subjectId:id,startTs:Date.now()});render();}
+function stopStudy(){const td=todayStr();const cur=load(`ca_act_${td}`,null);if(!cur)return;const e=Math.floor((Date.now()-cur.startTs)/1000);const sec=load(`ca_sec_${td}`,{});sec[cur.subjectId]=(sec[cur.subjectId]||0)+e;save(`ca_sec_${td}`,sec);localStorage.removeItem(`ca_act_${td}`);render();}
+function resetStudy(id){const td=todayStr();const cur=load(`ca_act_${td}`,null);if(cur?.subjectId===id)localStorage.removeItem(`ca_act_${td}`);const sec=load(`ca_sec_${td}`,{});sec[id]=0;save(`ca_sec_${td}`,sec);render();}
+function toggleDone(id){const td=todayStr();const dn=load(`ca_dn_${td}`,{});dn[id]=!dn[id];save(`ca_dn_${td}`,dn);render();}
+function confirmResume(missed){const td=todayStr();const cur=load(`ca_act_${td}`,null);if(!cur)return;const sec=load(`ca_sec_${td}`,{});sec[cur.subjectId]=(sec[cur.subjectId]||0)+missed;save(`ca_sec_${td}`,sec);save(`ca_act_${td}`,{...cur,startTs:Date.now()});render();}
+function discardResume(){const td=todayStr();const cur=load(`ca_act_${td}`,null);if(cur)save(`ca_act_${td}`,{...cur,startTs:Date.now()});render();}
+function toggleGoal(id){const td=todayStr();const gl=load(`ca_gls_${td}`,[]);const idx=gl.findIndex(g=>g.id===id);if(idx>=0){gl[idx].done=!gl[idx].done;save(`ca_gls_${td}`,gl);}render();}
+function deleteGoal(id){const td=todayStr();const gl=load(`ca_gls_${td}`,[]);save(`ca_gls_${td}`,gl.filter(g=>g.id!==id));render();}
+function addGoal(){const inp=document.getElementById("goalInp");if(!inp||!inp.value.trim())return;const td=todayStr();const gl=load(`ca_gls_${td}`,[]);gl.push({id:Date.now(),text:inp.value.trim(),done:false});save(`ca_gls_${td}`,gl);render();}
+
+// Live tick every second
+setInterval(render,1000);
+render();
+
+// Register service worker for PWA
+if('serviceWorker' in navigator){
+  const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))));`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  const url=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+</script>
+</body>
+</html>
